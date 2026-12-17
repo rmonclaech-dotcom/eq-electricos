@@ -1,0 +1,1026 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pizarra Digital: Los Condensadores Eléctricos</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=JetBrains+Mono:wght@600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f1f5f9;
+            user-select: none;
+        }
+        .font-mono-num {
+            font-family: 'JetBrains Mono', monospace;
+        }
+        .tab-active {
+            background-color: #1e293b;
+            color: #ffffff;
+            box-shadow: 0 4px 12px rgba(30, 41, 59, 0.3);
+        }
+        /* Sliders táctiles grandes */
+        input[type=range] {
+            -webkit-appearance: none;
+            background: transparent;
+        }
+        input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            height: 28px;
+            width: 28px;
+            border-radius: 50%;
+            background: #0284c7;
+            cursor: pointer;
+            margin-top: -10px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.3);
+            border: 3px solid white;
+        }
+        input[type=range]::-webkit-slider-runnable-track {
+            width: 100%;
+            height: 8px;
+            cursor: pointer;
+            background: #cbd5e1;
+            border-radius: 999px;
+        }
+        /* Animación de alerta por sobretensión */
+        @keyframes shakeExplode {
+            0%, 100% { transform: translate(0, 0) rotate(0deg); }
+            25% { transform: translate(-4px, 3px) rotate(-2deg); }
+            50% { transform: translate(4px, -3px) rotate(2deg); }
+            75% { transform: translate(-3px, -2px) rotate(-1deg); }
+        }
+        .cap-exploded {
+            animation: shakeExplode 0.3s ease-in-out infinite;
+        }
+        /* Estilos de impresión para certificado de Classroom */
+        @media print {
+            body { background-color: white !important; }
+            .no-print { display: none !important; }
+            .print-container { box-shadow: none !important; border: none !important; padding: 0 !important; }
+            .print-break { page-break-inside: avoid; }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col text-slate-800">
+
+    <!-- BARRA SUPERIOR DE NAVEGACIÓN -->
+    <header class="bg-white border-b-2 border-slate-200 px-4 py-3 shadow-sm sticky top-0 z-30 no-print">
+        <div class="max-w-7xl mx-auto flex flex-col xl:flex-row items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <div class="bg-sky-600 text-white p-2.5 rounded-xl shadow-md">
+                    <!-- Icono símbolo condensador -->
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-7 w-7" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M2 12h7M15 12h7M9 5v14M15 5v14" />
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="text-xl md:text-2xl font-extrabold text-slate-900 tracking-tight leading-none">
+                        Los Condensadores Eléctricos
+                    </h1>
+                    <p class="text-xs md:text-sm font-semibold text-slate-500 mt-0.5">Capacidad, Voltaje, Polaridad y Asociaciones</p>
+                </div>
+            </div>
+
+            <!-- 4 Pestañas Didácticas -->
+            <nav class="flex flex-wrap justify-center gap-1.5 bg-slate-100 p-1.5 rounded-2xl border border-slate-200 w-full xl:w-auto">
+                <button onclick="switchTab('charge')" id="btn-tab-charge" class="tab-active flex-1 xl:flex-initial px-3 md:px-4 py-2.5 rounded-xl font-bold text-sm md:text-base transition-all">
+                    ⚡ 1. Carga y Voltaje
+                </button>
+                <button onclick="switchTab('types')" id="btn-tab-types" class="bg-transparent text-slate-700 hover:bg-white flex-1 xl:flex-initial px-3 md:px-4 py-2.5 rounded-xl font-bold text-sm md:text-base transition-all">
+                    🔋 2. Tipos y Polaridad
+                </button>
+                <button onclick="switchTab('assoc')" id="btn-tab-assoc" class="bg-transparent text-slate-700 hover:bg-white flex-1 xl:flex-initial px-3 md:px-4 py-2.5 rounded-xl font-bold text-sm md:text-base transition-all">
+                    🔗 3. Serie y Paralelo
+                </button>
+                <button onclick="switchTab('exam')" id="btn-tab-exam" class="bg-indigo-100 text-indigo-700 hover:bg-indigo-200 border-2 border-indigo-200 flex-1 xl:flex-initial px-3 md:px-4 py-2.5 rounded-xl font-bold text-sm md:text-base transition-all">
+                    🎓 4. Examen Classroom
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <!-- CONTENIDO PRINCIPAL -->
+    <main class="flex-1 max-w-7xl w-full mx-auto p-4 md:p-6 print-container">
+
+        <!-- ========================================================= -->
+        <!-- PESTAÑA 1: CONCEPTO, CARGA/DESCARGA Y TENSIÓN MÁXIMA      -->
+        <!-- ========================================================= -->
+        <section id="view-charge" class="space-y-6 no-print">
+            <div class="bg-white rounded-3xl p-6 md:p-8 shadow-md border-2 border-slate-200">
+                <!-- Definición y Símbolos -->
+                <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-6">
+                    <div>
+                        <span class="bg-sky-100 text-sky-800 font-bold px-3 py-1 rounded-full text-xs uppercase tracking-wider">Almacén de Energía</span>
+                        <h2 class="text-2xl md:text-3xl font-extrabold text-slate-900 mt-1">¿Qué es un Condensador (C)?</h2>
+                        <p class="text-slate-600 text-base md:text-lg mt-1">
+                            Es un componente capaz de <strong>almacenar carga eléctrica</strong> entre dos placas conductoras separadas por un aislante (dieléctrico). Se mide en <strong>Faradios (F)</strong>, normalmente en microfaradios (<strong>µF</strong>).
+                        </p>
+                    </div>
+                    <!-- Símbolos normalizados -->
+                    <div class="flex gap-4 bg-slate-50 p-3 rounded-2xl border-2 border-slate-200 shrink-0">
+                        <div class="text-center">
+                            <svg class="w-24 h-12 mx-auto" viewBox="0 0 120 50">
+                                <line x1="10" y1="25" x2="52" y2="25" stroke="#1e293b" stroke-width="3"/>
+                                <line x1="52" y1="8" x2="52" y2="42" stroke="#1e293b" stroke-width="3.5"/>
+                                <line x1="68" y1="8" x2="68" y2="42" stroke="#1e293b" stroke-width="3.5"/>
+                                <line x1="68" y1="25" x2="110" y2="25" stroke="#1e293b" stroke-width="3"/>
+                            </svg>
+                            <span class="text-xs font-bold text-slate-500">No Polarizado</span>
+                        </div>
+                        <div class="border-l border-slate-300"></div>
+                        <div class="text-center">
+                            <svg class="w-24 h-12 mx-auto" viewBox="0 0 120 50">
+                                <line x1="10" y1="25" x2="52" y2="25" stroke="#1e293b" stroke-width="3"/>
+                                <rect x="46" y="8" width="6" height="34" fill="none" stroke="#1e293b" stroke-width="2.5"/>
+                                <rect x="66" y="8" width="6" height="34" fill="#1e293b"/>
+                                <line x1="72" y1="25" x2="110" y2="25" stroke="#1e293b" stroke-width="3"/>
+                                <text x="34" y="16" font-weight="bold" font-size="14" fill="#dc2626">+</text>
+                            </svg>
+                            <span class="text-xs font-bold text-slate-500">Polarizado (Electrolítico)</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Simulador de Circuito de Carga y Descarga -->
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+                    
+                    <!-- Circuito Interactivo SVG -->
+                    <div class="lg:col-span-7 bg-slate-900 rounded-3xl p-6 text-white relative overflow-hidden">
+                        <div class="flex flex-wrap justify-between items-center gap-2 mb-3">
+                            <span class="text-sky-400 font-bold text-sm uppercase">Banco de Pruebas: Carga y Descarga</span>
+                            <span id="sim-cap-status" class="bg-slate-800 px-3 py-1 rounded-full text-xs font-bold text-amber-300">Interruptor en reposo</span>
+                        </div>
+
+                        <!-- Botones de Posición del Conmutador -->
+                        <div class="grid grid-cols-3 gap-2 mb-4">
+                            <button onclick="setSwitchPos('charge')" id="sw-btn-charge" class="bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold py-2.5 px-3 rounded-xl text-xs md:text-sm shadow transition">
+                                🔌 Pos. 1: Cargar (Pila)
+                            </button>
+                            <button onclick="setSwitchPos('open')" id="sw-btn-open" class="bg-slate-700 hover:bg-slate-600 text-white font-extrabold py-2.5 px-3 rounded-xl text-xs md:text-sm ring-2 ring-white transition">
+                                ⏸️ Pos. 0: Abierto
+                            </button>
+                            <button onclick="setSwitchPos('discharge')" id="sw-btn-discharge" class="bg-amber-600 hover:bg-amber-500 text-white font-extrabold py-2.5 px-3 rounded-xl text-xs md:text-sm shadow transition">
+                                💡 Pos. 2: Descargar (LED)
+                            </button>
+                        </div>
+
+                        <svg class="w-full h-64 md:h-72" viewBox="0 0 520 260">
+                            <!-- Rama Izquierda: Pila -->
+                            <polyline points="70,80 70,45 170,45" fill="none" stroke="#475569" stroke-width="5"/>
+                            <polyline points="70,150 70,220 450,220 450,150" fill="none" stroke="#475569" stroke-width="5"/>
+                            
+                            <!-- Pila -->
+                            <g transform="translate(70, 115)">
+                                <line x1="-22" y1="-15" x2="22" y2="-15" stroke="#facc15" stroke-width="5"/>
+                                <line x1="-12" y1="15" x2="12" y2="15" stroke="#94a3b8" stroke-width="5"/>
+                                <text x="-38" y="-12" fill="#facc15" font-weight="bold" font-size="16">+</text>
+                                <text x="-55" y="8" fill="#facc15" font-weight="bold" font-size="15" font-family="monospace" id="svg-bat-v">12V</text>
+                            </g>
+
+                            <!-- Conmutador Central Superior -->
+                            <circle cx="170" cy="45" r="6" fill="#10b981"/>
+                            <text x="170" y="28" text-anchor="middle" fill="#10b981" font-size="12" font-weight="bold">1 (Pila)</text>
+                            
+                            <circle cx="350" cy="45" r="6" fill="#f59e0b"/>
+                            <text x="350" y="28" text-anchor="middle" fill="#f59e0b" font-size="12" font-weight="bold">2 (LED)</text>
+
+                            <!-- Pivote del conmutador hacia el condensador -->
+                            <line x1="260" y1="75" x2="260" y2="105" stroke="#38bdf8" stroke-width="5"/>
+                            <circle cx="260" cy="75" r="6" fill="#38bdf8"/>
+                            <!-- Brazo móvil del conmutador -->
+                            <line id="svg-switch-arm" x1="260" y1="75" x2="260" y2="30" stroke="#ffffff" stroke-width="5" stroke-linecap="round"/>
+
+                            <!-- CONDENSADOR EN EL CENTRO -->
+                            <g id="svg-cap-group" transform="translate(260, 145)">
+                                <!-- Placa Superior (+) -->
+                                <rect x="-55" y="-40" width="110" height="12" rx="3" fill="#ef4444"/>
+                                <!-- Dieléctrico central -->
+                                <rect id="svg-cap-dielectric" x="-50" y="-26" width="100" height="52" fill="#1e293b" stroke="#334155" stroke-width="1"/>
+                                <!-- Barra visual de nivel de carga -->
+                                <rect id="svg-cap-fill" x="-48" y="24" width="96" height="0" fill="#38bdf8" opacity="0.45"/>
+                                <!-- Signos + y - dinámicos -->
+                                <text id="svg-plus-signs" x="0" y="-12" text-anchor="middle" fill="#fca5a5" font-weight="bold" font-size="14" letter-spacing="4"></text>
+                                <text id="svg-minus-signs" x="0" y="20" text-anchor="middle" fill="#93c5fd" font-weight="bold" font-size="16" letter-spacing="5"></text>
+                                <!-- Placa Inferior (-) -->
+                                <rect x="-55" y="28" width="110" height="12" rx="3" fill="#3b82f6"/>
+                                <!-- Cable a masa -->
+                                <line x1="0" y1="40" x2="0" y2="75" stroke="#475569" stroke-width="5"/>
+                                <!-- Etiqueta voltaje actual en el condensador -->
+                                <text x="68" y="5" fill="#38bdf8" font-weight="bold" font-size="16" font-family="monospace" id="svg-cap-v">0,0 V</text>
+                                <text x="68" y="24" fill="#94a3b8" font-weight="bold" font-size="12" font-family="monospace" id="svg-cap-max-lbl">Máx: 16V</text>
+                            </g>
+
+                            <!-- Rama Derecha: Diodo LED de descarga -->
+                            <polyline points="350,45 450,45 450,95" fill="none" stroke="#475569" stroke-width="5"/>
+                            <g transform="translate(450, 122)">
+                                <circle id="svg-led-glow" cx="0" cy="0" r="35" fill="#facc15" opacity="0"/>
+                                <polygon points="-14,-14 14,-14 0,14" fill="#ca8a04" stroke="#fef08a" stroke-width="2" id="svg-led-body"/>
+                                <line x1="-14" y1="14" x2="14" y2="14" stroke="#fef08a" stroke-width="3"/>
+                                <text x="-38" y="5" fill="#fde047" font-size="12" font-weight="bold">LED</text>
+                            </g>
+                        </svg>
+
+                        <!-- Aviso de Explosión por Sobretensión -->
+                        <div id="explosion-banner" class="hidden absolute inset-0 bg-rose-950/90 flex flex-col items-center justify-center p-6 text-center z-20">
+                            <div class="text-5xl mb-2">💥⚠️</div>
+                            <h3 class="text-2xl font-extrabold text-rose-400">¡CONDENSADOR REVENTADO POR SOBRETENSIÓN!</h3>
+                            <p class="text-slate-200 text-sm md:text-base mt-2 max-w-md">
+                                Has aplicado más voltios de los que soporta su aislante (<span id="exp-detail"></span>). ¡En electrónica siempre hay que respetar el voltaje máximo!
+                            </p>
+                            <button onclick="repairCapacitor()" class="mt-4 bg-white text-rose-900 font-extrabold px-6 py-2.5 rounded-xl shadow hover:bg-slate-100">
+                                🔄 Cambiar por uno nuevo
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Controles y Fórmulas -->
+                    <div class="lg:col-span-5 space-y-4">
+                        <!-- Voltaje de la Pila -->
+                        <div class="bg-amber-50 p-4 rounded-2xl border-2 border-amber-200">
+                            <div class="flex justify-between items-center mb-1">
+                                <label class="font-extrabold text-amber-900 text-base md:text-lg">🔋 Voltaje de la Pila (V):</label>
+                                <span id="ctrl-bat-v" class="font-mono-num text-2xl font-extrabold text-amber-700">12 V</span>
+                            </div>
+                            <input type="range" id="slider-bat-v" min="3" max="30" value="12" oninput="updateChargeParams()" class="w-full">
+                            <div class="text-xs font-bold text-amber-800/80 mt-1">Nota: Este condensador soporta hasta <strong>16 V</strong> como máximo.</div>
+                        </div>
+
+                        <!-- Capacidad del Condensador -->
+                        <div class="bg-sky-50 p-4 rounded-2xl border-2 border-sky-200">
+                            <div class="flex justify-between items-center mb-1">
+                                <label class="font-extrabold text-sky-900 text-base md:text-lg">🪣 Capacidad (C):</label>
+                                <span id="ctrl-cap-c" class="font-mono-num text-2xl font-extrabold text-sky-700">1.000 µF</span>
+                            </div>
+                            <input type="range" id="slider-cap-c" min="200" max="2000" step="200" value="1000" oninput="updateChargeParams()" class="w-full">
+                            <div class="text-xs font-bold text-sky-800/80 mt-1">A mayor capacidad, más tarda en cargarse y más tiempo mantiene el LED encendido.</div>
+                        </div>
+
+                        <!-- Tarjeta de Datos en Tiempo Real (Q = C · V) -->
+                        <div class="bg-slate-900 text-white p-5 rounded-2xl border-2 border-sky-500 space-y-2">
+                            <div class="flex justify-between items-center border-b border-slate-700 pb-2">
+                                <span class="text-xs uppercase font-bold text-sky-400">Carga Almacenada: Q = C · V</span>
+                                <span id="live-q-val" class="font-mono-num text-xl font-extrabold text-emerald-400">0,0 mC</span>
+                            </div>
+                            <div class="flex justify-between items-center">
+                                <span class="text-sm text-slate-300">Porcentaje de carga:</span>
+                                <span id="live-pct-val" class="font-mono-num text-lg font-extrabold text-white">0%</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- PESTAÑA 2: TIPOS REALES, POLARIDAD Y CÓDIGO NUMÉRICO       -->
+        <!-- ========================================================= -->
+        <section id="view-types" class="hidden space-y-6 no-print">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                
+                <!-- Tarjeta 1: Condensador Electrolítico (Polaridad y Posición) -->
+                <div class="lg:col-span-6 bg-white rounded-3xl p-6 shadow-md border-2 border-rose-200 flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="bg-rose-100 text-rose-800 font-extrabold px-3 py-1 rounded-xl text-xs uppercase">⚠️ ¡Tiene Polaridad (+ / -)!</span>
+                            <span class="font-mono-num font-bold text-slate-500">1 µF a 10.000 µF</span>
+                        </div>
+                        <h3 class="text-2xl font-extrabold text-slate-900">1. Condensador Electrolítico</h3>
+                        <p class="text-slate-600 mt-1 text-sm md:text-base">
+                            Tienen gran capacidad en poco tamaño, pero <strong>es obligatorio conectarlos en su posición correcta</strong>. Si se conectan al revés, se calientan y pueden explotar.
+                        </p>
+                    </div>
+
+                    <!-- Dibujo explicativo de cómo identificar + y - -->
+                    <div class="my-5 bg-slate-900 text-white p-5 rounded-2xl flex flex-col sm:flex-row items-center justify-around gap-4">
+                        <svg class="w-36 h-44 shrink-0" viewBox="0 0 140 180">
+                            <!-- Cuerpo cilíndrico azul/negro -->
+                            <rect x="30" y="15" width="80" height="105" rx="10" fill="#1d4ed8" stroke="#60a5fa" stroke-width="2"/>
+                            <!-- Franja gris del negativo -->
+                            <rect x="85" y="15" width="22" height="105" rx="4" fill="#cbd5e1"/>
+                            <text x="96" y="45" text-anchor="middle" fill="#0f172a" font-weight="900" font-size="18">-</text>
+                            <text x="96" y="75" text-anchor="middle" fill="#0f172a" font-weight="900" font-size="18">-</text>
+                            <text x="96" y="105" text-anchor="middle" fill="#0f172a" font-weight="900" font-size="18">-</text>
+                            <!-- Etiqueta en el cuerpo -->
+                            <text x="58" y="60" text-anchor="middle" fill="#ffffff" font-weight="bold" font-size="12" font-family="monospace">470µF</text>
+                            <text x="58" y="80" text-anchor="middle" fill="#fde047" font-weight="bold" font-size="12" font-family="monospace">25V</text>
+                            
+                            <!-- Patilla Larga (+) -->
+                            <line x1="52" y1="120" x2="52" y2="172" stroke="#e2e8f0" stroke-width="4"/>
+                            <text x="36" y="165" fill="#4ade80" font-weight="900" font-size="16">+</text>
+                            
+                            <!-- Patilla Corta (-) -->
+                            <line x1="88" y1="120" x2="88" y2="152" stroke="#94a3b8" stroke-width="4"/>
+                            <text x="102" y="150" fill="#f87171" font-weight="900" font-size="16">-</text>
+                        </svg>
+
+                        <div class="space-y-3 text-sm">
+                            <div class="bg-slate-800 p-3 rounded-xl border-l-4 border-emerald-400">
+                                <strong class="text-emerald-400 block">Terminal Positivo (+):</strong>
+                                Es la patilla <strong>más larga</strong> y no tiene marca en el cuerpo.
+                            </div>
+                            <div class="bg-slate-800 p-3 rounded-xl border-l-4 border-rose-400">
+                                <strong class="text-rose-400 block">Terminal Negativo (-):</strong>
+                                Es la patilla <strong>más corta</strong> y coincide con la <strong>franja lateral</strong> con signos menos.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tarjeta 2: Condensador Cerámico y Decodificador de 3 Cifras -->
+                <div class="lg:col-span-6 bg-white rounded-3xl p-6 shadow-md border-2 border-amber-200 flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="bg-emerald-100 text-emerald-800 font-extrabold px-3 py-1 rounded-xl text-xs uppercase">✅ Sin Polaridad (Da igual la posición)</span>
+                            <span class="font-mono-num font-bold text-slate-500">1 pF a 1 µF</span>
+                        </div>
+                        <h3 class="text-2xl font-extrabold text-slate-900">2. Cerámico / Poliéster (Código 3 Cifras)</h3>
+                        <p class="text-slate-600 mt-1 text-sm md:text-base">
+                            Son pequeñas lentejas sin polaridad. Como no cabe el texto completo, usan un código de <strong>3 números en picofaradios (pF)</strong> (igual que las bandas de una resistencia).
+                        </p>
+                    </div>
+
+                    <!-- Decodificador Interactivo de Código Cerámico -->
+                    <div class="my-5 bg-amber-50 p-5 rounded-2xl border-2 border-amber-200">
+                        <div class="flex flex-col sm:flex-row items-center justify-around gap-4">
+                            <!-- Lenteja Cerámica -->
+                            <div class="flex flex-col items-center">
+                                <div class="w-24 h-24 rounded-full bg-amber-500 border-4 border-amber-600 shadow-md flex items-center justify-center">
+                                    <span id="cer-lens-code" class="font-mono-num text-2xl font-black text-slate-900 underline">104</span>
+                                </div>
+                                <div class="flex gap-6">
+                                    <div class="w-1.5 h-8 bg-slate-400"></div>
+                                    <div class="w-1.5 h-8 bg-slate-400"></div>
+                                </div>
+                            </div>
+
+                            <!-- Selector de códigos comunes -->
+                            <div class="flex-1 w-full space-y-2">
+                                <label class="text-xs font-extrabold uppercase text-amber-900 block">Prueba un código grabado:</label>
+                                <div class="grid grid-cols-4 gap-1.5">
+                                    <button onclick="decodeCeramic('102')" class="cer-btn bg-white hover:bg-amber-200 font-mono-num font-extrabold py-2 rounded-lg border border-amber-300 text-sm">102</button>
+                                    <button onclick="decodeCeramic('472')" class="cer-btn bg-white hover:bg-amber-200 font-mono-num font-extrabold py-2 rounded-lg border border-amber-300 text-sm">472</button>
+                                    <button onclick="decodeCeramic('103')" class="cer-btn bg-white hover:bg-amber-200 font-mono-num font-extrabold py-2 rounded-lg border border-amber-300 text-sm">103</button>
+                                    <button onclick="decodeCeramic('104')" class="cer-btn bg-amber-600 text-white font-mono-num font-extrabold py-2 rounded-lg text-sm shadow">104</button>
+                                </div>
+                                <div class="bg-white p-3 rounded-xl border border-amber-300 mt-2">
+                                    <div id="cer-breakdown" class="text-xs font-bold text-slate-500">10 seguido de 4 ceros = 100.000 pF</div>
+                                    <div id="cer-result" class="font-mono-num text-xl font-extrabold text-amber-700 mt-0.5">= 100 nF (0,1 µF)</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- PESTAÑA 3: ASOCIACIÓN EN SERIE Y EN PARALELO              -->
+        <!-- ========================================================= -->
+        <section id="view-assoc" class="hidden space-y-6 no-print">
+            <div class="bg-white rounded-3xl p-6 md:p-8 shadow-md border-2 border-slate-200">
+                <div class="flex flex-col md:flex-row justify-between items-center gap-4 mb-6">
+                    <div>
+                        <h2 class="text-2xl md:text-3xl font-extrabold text-slate-900">Asociación de Condensadores (C<sub>eq</sub>)</h2>
+                        <p class="text-slate-600">¡Atención! Se calculan <strong>al revés que las resistencias</strong>.</p>
+                    </div>
+                    <div class="flex gap-2 bg-slate-100 p-1.5 rounded-2xl w-full md:w-auto">
+                        <button onclick="setCapAssocMode('parallel')" id="btn-cassoc-parallel" class="bg-sky-600 text-white flex-1 md:flex-initial px-6 py-3 rounded-xl font-extrabold text-base shadow transition">
+                            🔀 En Paralelo (Se suman)
+                        </button>
+                        <button onclick="setCapAssocMode('series')" id="btn-cassoc-series" class="text-slate-700 hover:bg-white flex-1 md:flex-initial px-6 py-3 rounded-xl font-extrabold text-base transition">
+                            ➡️ En Serie
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Esquema Visual -->
+                <div class="bg-slate-900 rounded-3xl p-6 text-white flex flex-col items-center justify-center my-4">
+                    <!-- Esquema PARALELO -->
+                    <svg id="svg-cassoc-parallel" class="w-full max-w-2xl h-44" viewBox="0 0 500 160">
+                        <circle cx="40" cy="80" r="8" fill="#38bdf8"/>
+                        <text x="40" y="58" text-anchor="middle" fill="#38bdf8" font-weight="bold" font-size="14">A</text>
+                        <line x1="48" y1="80" x2="140" y2="80" stroke="#94a3b8" stroke-width="4"/>
+                        <line x1="140" y1="35" x2="140" y2="125" stroke="#94a3b8" stroke-width="4"/>
+                        <line x1="140" y1="35" x2="235" y2="35" stroke="#94a3b8" stroke-width="4"/>
+                        <line x1="140" y1="125" x2="235" y2="125" stroke="#94a3b8" stroke-width="4"/>
+                        
+                        <!-- C1 arriba -->
+                        <line x1="235" y1="18" x2="235" y2="52" stroke="#facc15" stroke-width="4"/>
+                        <line x1="255" y1="18" x2="255" y2="52" stroke="#facc15" stroke-width="4"/>
+                        <text x="245" y="12" text-anchor="middle" fill="#fde047" font-weight="bold" font-size="13" font-family="monospace" id="svg-cp-c1">C1: 100 µF</text>
+
+                        <!-- C2 abajo -->
+                        <line x1="235" y1="108" x2="235" y2="142" stroke="#34d399" stroke-width="4"/>
+                        <line x1="255" y1="108" x2="255" y2="142" stroke="#34d399" stroke-width="4"/>
+                        <text x="245" y="156" text-anchor="middle" fill="#6ee7b7" font-weight="bold" font-size="13" font-family="monospace" id="svg-cp-c2">C2: 100 µF</text>
+
+                        <line x1="255" y1="35" x2="360" y2="35" stroke="#94a3b8" stroke-width="4"/>
+                        <line x1="255" y1="125" x2="360" y2="125" stroke="#94a3b8" stroke-width="4"/>
+                        <line x1="360" y1="35" x2="360" y2="125" stroke="#94a3b8" stroke-width="4"/>
+                        <line x1="360" y1="80" x2="452" y2="80" stroke="#94a3b8" stroke-width="4"/>
+                        <circle cx="460" cy="80" r="8" fill="#38bdf8"/>
+                        <text x="460" y="58" text-anchor="middle" fill="#38bdf8" font-weight="bold" font-size="14">B</text>
+                    </svg>
+
+                    <!-- Esquema SERIE -->
+                    <svg id="svg-cassoc-series" class="hidden w-full max-w-2xl h-36" viewBox="0 0 500 120">
+                        <circle cx="30" cy="60" r="8" fill="#38bdf8"/>
+                        <text x="30" y="38" text-anchor="middle" fill="#38bdf8" font-weight="bold" font-size="14">A</text>
+                        <line x1="38" y1="60" x2="165" y2="60" stroke="#94a3b8" stroke-width="4"/>
+                        
+                        <!-- C1 -->
+                        <line x1="165" y1="38" x2="165" y2="82" stroke="#facc15" stroke-width="4"/>
+                        <line x1="185" y1="38" x2="185" y2="82" stroke="#facc15" stroke-width="4"/>
+                        <text x="175" y="26" text-anchor="middle" fill="#fde047" font-weight="bold" font-size="14" font-family="monospace" id="svg-cs-c1">C1: 100 µF</text>
+                        
+                        <line x1="185" y1="60" x2="315" y2="60" stroke="#94a3b8" stroke-width="4"/>
+                        
+                        <!-- C2 -->
+                        <line x1="315" y1="38" x2="315" y2="82" stroke="#34d399" stroke-width="4"/>
+                        <line x1="335" y1="38" x2="335" y2="82" stroke="#34d399" stroke-width="4"/>
+                        <text x="325" y="26" text-anchor="middle" fill="#6ee7b7" font-weight="bold" font-size="14" font-family="monospace" id="svg-cs-c2">C2: 100 µF</text>
+                        
+                        <line x1="335" y1="60" x2="462" y2="60" stroke="#94a3b8" stroke-width="4"/>
+                        <circle cx="470" cy="60" r="8" fill="#38bdf8"/>
+                        <text x="470" y="38" text-anchor="middle" fill="#38bdf8" font-weight="bold" font-size="14">B</text>
+                    </svg>
+                </div>
+
+                <!-- Sliders y Resultado -->
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 mt-6 items-center">
+                    <div class="lg:col-span-6 space-y-4">
+                        <div class="bg-amber-50 p-4 rounded-2xl border-2 border-amber-200">
+                            <div class="flex justify-between font-extrabold text-amber-900 mb-1">
+                                <span>Capacidad C1 (16V):</span>
+                                <span id="cassoc-val-c1" class="font-mono-num text-xl">100 µF</span>
+                            </div>
+                            <input type="range" id="slider-cassoc-c1" min="20" max="400" step="20" value="100" oninput="updateCapAssocSim()" class="w-full">
+                        </div>
+                        <div class="bg-emerald-50 p-4 rounded-2xl border-2 border-emerald-200">
+                            <div class="flex justify-between font-extrabold text-emerald-900 mb-1">
+                                <span>Capacidad C2 (16V):</span>
+                                <span id="cassoc-val-c2" class="font-mono-num text-xl">100 µF</span>
+                            </div>
+                            <input type="range" id="slider-cassoc-c2" min="20" max="400" step="20" value="100" oninput="updateCapAssocSim()" class="w-full">
+                        </div>
+                    </div>
+
+                    <div class="lg:col-span-6 bg-slate-800 text-white p-6 rounded-3xl border-2 border-slate-700 space-y-3">
+                        <div id="cassoc-formula-title" class="text-sky-400 font-extrabold uppercase text-sm">Fórmula en Paralelo: C_eq = C1 + C2</div>
+                        <div id="cassoc-formula-steps" class="font-mono-num text-lg text-slate-300">C_eq = 100 + 100</div>
+                        <div class="border-t border-slate-600 pt-3 flex justify-between items-center">
+                            <span class="font-bold text-slate-300">Capacidad Total:</span>
+                            <span id="cassoc-result" class="font-mono-num text-4xl font-extrabold text-emerald-400">200 µF</span>
+                        </div>
+                        <p id="cassoc-tip" class="text-xs text-slate-300 bg-slate-900/70 p-3 rounded-xl">
+                            💡 En paralelo es como juntar dos depósitos de agua: <strong>sumamos sus capacidades</strong> y mantienen el mismo voltaje máximo (16V).
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- PESTAÑA 4: MODO EXAMEN PARA GOOGLE CLASSROOM              -->
+        <!-- ========================================================= -->
+        <section id="view-exam" class="hidden">
+            
+            <!-- Pantalla 1: Inicio del Examen -->
+            <div id="exam-setup" class="bg-white rounded-3xl p-8 max-w-2xl mx-auto shadow-xl border-2 border-indigo-200 text-center no-print">
+                <div class="w-20 h-20 bg-indigo-100 text-indigo-600 rounded-full flex items-center justify-center mx-auto mb-4 text-4xl">🎓</div>
+                <h2 class="text-3xl font-extrabold text-slate-900 mb-2">Evaluación: Los Condensadores</h2>
+                <p class="text-slate-600 mb-6 text-lg">Responde a 10 preguntas sobre capacidad, voltaje máximo, polaridad, código numérico y asociaciones. Al finalizar podrás guardar tu certificado en PDF para subirlo a Google Classroom.</p>
+                
+                <div class="space-y-4">
+                    <input type="text" id="exam-student-name" placeholder="Escribe tu Nombre y Apellidos" class="w-full text-xl p-4 rounded-xl border-2 border-slate-300 focus:border-indigo-600 focus:outline-none text-center font-bold text-slate-800">
+                    <button onclick="startExam()" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-xl py-4 rounded-xl shadow-lg transition transform active:scale-95">
+                        Comenzar Examen (10 Preguntas)
+                    </button>
+                </div>
+            </div>
+
+            <!-- Pantalla 2: Preguntas Activas -->
+            <div id="exam-active" class="hidden space-y-6 no-print">
+                <div class="bg-indigo-900 rounded-3xl p-4 shadow-md flex justify-between items-center text-white">
+                    <div class="font-bold text-lg"><span class="opacity-75">Alumno/a:</span> <span id="exam-active-name" class="text-amber-300"></span></div>
+                    <div class="font-extrabold text-lg bg-indigo-800 px-4 py-1.5 rounded-xl border border-indigo-700">
+                        Pregunta <span id="exam-progress">1</span> / 10
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-3xl p-6 md:p-8 shadow-md border-2 border-indigo-200 max-w-3xl mx-auto">
+                    <span id="exam-q-category" class="bg-indigo-100 text-indigo-800 font-extrabold px-3 py-1 rounded-full text-xs uppercase">Categoría</span>
+                    <h2 id="exam-q-text" class="text-2xl md:text-3xl font-extrabold text-slate-900 mt-3 mb-6">
+                        Enunciado...
+                    </h2>
+
+                    <div id="exam-options-container" class="space-y-3"></div>
+                </div>
+            </div>
+
+            <!-- Pantalla 3: Certificado de Nota para Classroom -->
+            <div id="exam-results" class="hidden">
+                <div class="bg-white rounded-3xl p-8 max-w-4xl mx-auto shadow-2xl border-4 border-indigo-100 print-container">
+                    <div class="text-center border-b-2 border-slate-200 pb-6 mb-6">
+                        <h1 class="text-3xl font-extrabold text-slate-900 uppercase tracking-wide">Certificado de Evaluación</h1>
+                        <p class="text-slate-500 font-bold mt-1">Tecnología y Electrónica • Los Condensadores</p>
+                        
+                        <div class="mt-6 flex flex-col md:flex-row justify-between items-center bg-slate-50 p-4 rounded-xl border border-slate-200 gap-4">
+                            <div class="text-left">
+                                <div class="text-xs uppercase font-bold text-slate-500">Alumno/a</div>
+                                <div id="cert-name" class="text-2xl font-extrabold text-indigo-900"></div>
+                                <div id="cert-date" class="text-xs text-slate-400 font-semibold mt-0.5"></div>
+                            </div>
+                            <div class="text-right">
+                                <div class="text-xs uppercase font-bold text-slate-500">Calificación Final</div>
+                                <div id="cert-score" class="text-4xl font-black font-mono-num text-emerald-600"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <h3 class="text-lg font-bold text-slate-800 mb-4 border-b border-slate-200 pb-2">Desglose de Respuestas:</h3>
+                    <div id="cert-breakdown" class="space-y-2.5"></div>
+
+                    <div class="mt-8 flex flex-wrap justify-center gap-4 no-print border-t-2 border-slate-200 pt-6">
+                        <button onclick="window.print()" class="bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-lg px-8 py-4 rounded-2xl shadow-lg flex items-center gap-2">
+                            <span>📄 Guardar como PDF / Imprimir</span>
+                        </button>
+                        <button onclick="resetExam()" class="bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold px-6 py-4 rounded-2xl">
+                            Repetir Prueba
+                        </button>
+                    </div>
+                    <p class="mt-4 text-center text-sm text-slate-500 font-medium no-print">
+                        Guarda este documento como PDF y súbelo a la tarea asignada en Google Classroom.
+                    </p>
+                </div>
+            </div>
+
+        </section>
+
+    </main>
+
+    <script>
+        // =========================================================================
+        // NAVEGACIÓN ENTRE PESTAÑAS
+        // =========================================================================
+        function switchTab(tabName) {
+            ['charge', 'types', 'assoc', 'exam'].forEach(t => {
+                const view = document.getElementById(`view-${t}`);
+                const btn = document.getElementById(`btn-tab-${t}`);
+                if (t === tabName) {
+                    view.classList.remove('hidden');
+                    btn.classList.add('tab-active');
+                    btn.classList.remove('bg-transparent', 'text-slate-700', 'bg-indigo-100', 'text-indigo-700');
+                } else {
+                    view.classList.add('hidden');
+                    btn.classList.remove('tab-active');
+                    if (t === 'exam') btn.classList.add('bg-indigo-100', 'text-indigo-700');
+                    else btn.classList.add('bg-transparent', 'text-slate-700');
+                }
+            });
+        }
+
+        function formatNum(num) {
+            return (Math.round(num * 100) / 100).toLocaleString('es-ES', { maximumFractionDigits: 2 });
+        }
+
+        // =========================================================================
+        // PESTAÑA 1: SIMULADOR DE CARGA, DESCARGA Y SOBRETENSIÓN
+        // =========================================================================
+        let capSim = {
+            switchPos: 'open', // 'charge', 'open', 'discharge'
+            batV: 12,
+            capC: 1000, // uF
+            currentV: 0,
+            maxV: 16,
+            exploded: false
+        };
+
+        function setSwitchPos(pos) {
+            if (capSim.exploded) return;
+            capSim.switchPos = pos;
+
+            const arm = document.getElementById('svg-switch-arm');
+            const status = document.getElementById('sim-cap-status');
+            ['charge', 'open', 'discharge'].forEach(p => {
+                document.getElementById(`sw-btn-${p}`).classList.remove('ring-2', 'ring-white');
+            });
+            document.getElementById(`sw-btn-${pos}`).classList.add('ring-2', 'ring-white');
+
+            if (pos === 'charge') {
+                arm.setAttribute('x2', '170');
+                arm.setAttribute('y2', '45');
+                status.textContent = 'Cargando desde la pila...';
+                status.className = 'bg-emerald-900/80 px-3 py-1 rounded-full text-xs font-bold text-emerald-300';
+            } else if (pos === 'discharge') {
+                arm.setAttribute('x2', '350');
+                arm.setAttribute('y2', '45');
+                status.textContent = 'Descargando sobre el LED...';
+                status.className = 'bg-amber-900/80 px-3 py-1 rounded-full text-xs font-bold text-amber-300';
+            } else {
+                arm.setAttribute('x2', '260');
+                arm.setAttribute('y2', '30');
+                status.textContent = 'Circuito abierto (Mantiene su carga)';
+                status.className = 'bg-slate-800 px-3 py-1 rounded-full text-xs font-bold text-sky-300';
+            }
+        }
+
+        function updateChargeParams() {
+            capSim.batV = parseFloat(document.getElementById('slider-bat-v').value);
+            capSim.capC = parseFloat(document.getElementById('slider-cap-c').value);
+
+            document.getElementById('ctrl-bat-v').textContent = `${capSim.batV} V`;
+            document.getElementById('ctrl-cap-c').textContent = `${capSim.capC.toLocaleString('es-ES')} µF`;
+            document.getElementById('svg-bat-v').textContent = `${capSim.batV}V`;
+        }
+
+        function repairCapacitor() {
+            capSim.exploded = false;
+            capSim.currentV = 0;
+            capSim.switchPos = 'open';
+            document.getElementById('explosion-banner').classList.add('hidden');
+            document.getElementById('svg-cap-group').classList.remove('cap-exploded');
+            setSwitchPos('open');
+        }
+
+        // Bucle de simulación física (60 fps aprox)
+        setInterval(() => {
+            if (capSim.exploded) return;
+
+            // Constante de tiempo proporcional a la capacidad C
+            const rate = 120 / capSim.capC;
+
+            if (capSim.switchPos === 'charge') {
+                capSim.currentV += (capSim.batV - capSim.currentV) * rate;
+                if (Math.abs(capSim.batV - capSim.currentV) < 0.05) capSim.currentV = capSim.batV;
+
+                // Comprobar sobretensión (> 16V)
+                if (capSim.currentV > capSim.maxV + 0.3) {
+                    capSim.exploded = true;
+                    document.getElementById('svg-cap-group').classList.add('cap-exploded');
+                    document.getElementById('exp-detail').textContent = `Aplicaste ${formatNum(capSim.currentV)}V a un condensador de ${capSim.maxV}V`;
+                    document.getElementById('explosion-banner').classList.remove('hidden');
+                    return;
+                }
+            } else if (capSim.switchPos === 'discharge') {
+                capSim.currentV -= capSim.currentV * (rate * 0.85);
+                if (capSim.currentV < 0.05) capSim.currentV = 0;
+            }
+
+            // Actualizar gráficos SVG y textos
+            document.getElementById('svg-cap-v').textContent = `${formatNum(capSim.currentV)} V`;
+            const pct = Math.min(100, Math.round((capSim.currentV / capSim.maxV) * 100));
+            document.getElementById('live-pct-val').textContent = `${pct}%`;
+
+            // Q = C (uF) * V -> en miliCoulombs (mC)
+            const q_mC = (capSim.capC * capSim.currentV) / 1000;
+            document.getElementById('live-q-val').textContent = `${formatNum(q_mC)} mC`;
+
+            // Relleno visual entre placas
+            const fillHeight = Math.min(50, (capSim.currentV / capSim.maxV) * 50);
+            const fillRect = document.getElementById('svg-cap-fill');
+            fillRect.setAttribute('height', fillHeight);
+            fillRect.setAttribute('y', 24 - fillHeight);
+
+            // Signos + y - en las placas
+            const numSigns = Math.round((capSim.currentV / capSim.maxV) * 6);
+            document.getElementById('svg-plus-signs').textContent = '+'.repeat(numSigns);
+            document.getElementById('svg-minus-signs').textContent = '-'.repeat(numSigns);
+
+            // Brillo del LED en descarga
+            const ledGlow = document.getElementById('svg-led-glow');
+            const ledBody = document.getElementById('svg-led-body');
+            if (capSim.switchPos === 'discharge' && capSim.currentV > 1.5) {
+                const intensity = Math.min(1, capSim.currentV / 12);
+                ledGlow.setAttribute('opacity', intensity * 0.85);
+                ledBody.setAttribute('fill', '#fde047');
+            } else {
+                ledGlow.setAttribute('opacity', 0);
+                ledBody.setAttribute('fill', '#713f12');
+            }
+        }, 50);
+
+        // =========================================================================
+        // PESTAÑA 2: DECODIFICADOR DE CÓDIGO CERÁMICO (3 CIFRAS)
+        // =========================================================================
+        function decodeCeramic(code) {
+            document.getElementById('cer-lens-code').textContent = code;
+            const d12 = parseInt(code.substring(0, 2), 10);
+            const zeros = parseInt(code.substring(2, 3), 10);
+            const pF = d12 * Math.pow(10, zeros);
+
+            document.getElementById('cer-breakdown').textContent = `${d12} seguido de ${zeros} ceros = ${pF.toLocaleString('es-ES')} pF`;
+
+            if (pF >= 100000) {
+                document.getElementById('cer-result').textContent = `= ${formatNum(pF / 1000)} nF (${formatNum(pF / 1000000)} µF)`;
+            } else if (pF >= 1000) {
+                document.getElementById('cer-result').textContent = `= ${formatNum(pF / 1000)} nF`;
+            } else {
+                document.getElementById('cer-result').textContent = `= ${pF} pF`;
+            }
+        }
+
+        // =========================================================================
+        // PESTAÑA 3: ASOCIACIÓN EN SERIE Y PARALELO
+        // =========================================================================
+        let capAssocMode = 'parallel';
+
+        function setCapAssocMode(mode) {
+            capAssocMode = mode;
+            const btnP = document.getElementById('btn-cassoc-parallel');
+            const btnS = document.getElementById('btn-cassoc-series');
+            const svgP = document.getElementById('svg-cassoc-parallel');
+            const svgS = document.getElementById('svg-cassoc-series');
+
+            if (mode === 'parallel') {
+                btnP.className = 'bg-sky-600 text-white flex-1 md:flex-initial px-6 py-3 rounded-xl font-extrabold text-base shadow transition';
+                btnS.className = 'text-slate-700 hover:bg-white flex-1 md:flex-initial px-6 py-3 rounded-xl font-extrabold text-base transition';
+                svgP.classList.remove('hidden');
+                svgS.classList.add('hidden');
+            } else {
+                btnS.className = 'bg-sky-600 text-white flex-1 md:flex-initial px-6 py-3 rounded-xl font-extrabold text-base shadow transition';
+                btnP.className = 'text-slate-700 hover:bg-white flex-1 md:flex-initial px-6 py-3 rounded-xl font-extrabold text-base transition';
+                svgS.classList.remove('hidden');
+                svgP.classList.add('hidden');
+            }
+            updateCapAssocSim();
+        }
+
+        function updateCapAssocSim() {
+            const c1 = parseFloat(document.getElementById('slider-cassoc-c1').value);
+            const c2 = parseFloat(document.getElementById('slider-cassoc-c2').value);
+
+            document.getElementById('cassoc-val-c1').textContent = `${c1} µF`;
+            document.getElementById('cassoc-val-c2').textContent = `${c2} µF`;
+            document.getElementById('svg-cp-c1').textContent = `C1: ${c1} µF`;
+            document.getElementById('svg-cp-c2').textContent = `C2: ${c2} µF`;
+            document.getElementById('svg-cs-c1').textContent = `C1: ${c1} µF`;
+            document.getElementById('svg-cs-c2').textContent = `C2: ${c2} µF`;
+
+            if (capAssocMode === 'parallel') {
+                const ceq = c1 + c2;
+                document.getElementById('cassoc-formula-title').textContent = 'Fórmula en Paralelo: C_eq = C1 + C2';
+                document.getElementById('cassoc-formula-steps').textContent = `C_eq = ${c1} + ${c2}`;
+                document.getElementById('cassoc-result').textContent = `${formatNum(ceq)} µF`;
+                document.getElementById('cassoc-tip').textContent = '💡 En paralelo es como juntar dos depósitos de agua: sumamos sus capacidades y mantienen el mismo voltaje máximo (16V).';
+            } else {
+                const ceq = (c1 * c2) / (c1 + c2);
+                document.getElementById('cassoc-formula-title').textContent = 'Fórmula en Serie: C_eq = (C1 · C2) / (C1 + C2)';
+                document.getElementById('cassoc-formula-steps').textContent = `C_eq = (${c1} · ${c2}) / (${c1} + ${c2})`;
+                document.getElementById('cassoc-result').textContent = `${formatNum(ceq)} µF`;
+                document.getElementById('cassoc-tip').textContent = '💡 En serie disminuye la capacidad total (como separar más las placas), pero ¡soportan el doble de voltaje entre los dos (32V)!';
+            }
+        }
+
+        // =========================================================================
+        // PESTAÑA 4: EXAMEN INDIVIDUAL PARA GOOGLE CLASSROOM
+        // =========================================================================
+        const CAP_EXAM_BANK = [
+            {
+                cat: 'Concepto y Unidad',
+                q: '¿Cuál es la función principal de un condensador y en qué unidad se mide su capacidad?',
+                options: [
+                    'Almacenar carga eléctrica y se mide en Faradios (F, normalmente µF).',
+                    'Oponerse al paso de la corriente y se mide en Ohmios (Ω).',
+                    'Generar corriente eléctrica continua y se mide en Voltios (V).',
+                    'Aumentar la intensidad de la pila y se mide en Amperios (A).'
+                ],
+                correct: 0
+            },
+            {
+                cat: 'Capacidad y Tiempo',
+                q: 'Si comparamos dos condensadores conectados a la misma pila, uno de 100 µF y otro de 2.000 µF, ¿cuál mantendrá encendido un LED durante más tiempo al descargarse?',
+                options: [
+                    'El de 2.000 µF, porque tiene mayor capacidad y almacena más carga.',
+                    'El de 100 µF, porque al ser más pequeño se vacía más despacio.',
+                    'Ambos mantendrán el LED encendido exactamente el mismo tiempo.',
+                    'Ninguno de los dos puede encender un LED al descargarse.'
+                ],
+                correct: 0
+            },
+            {
+                cat: 'Voltaje Máximo',
+                q: '¿Qué ocurre si conectamos un condensador electrolítico de 16 V a una fuente de alimentación de 24 V?',
+                options: [
+                    'Se supera su voltaje máximo y puede calentarse o explotar.',
+                    'Funciona normalmente y almacena el doble de energía sin peligro.',
+                    'Simplemente se descarga más rápido.',
+                    'Limita automáticamente el voltaje a 16 V.'
+                ],
+                correct: 0
+            },
+            {
+                cat: 'Polaridad',
+                q: 'En un condensador electrolítico, ¿cómo identificamos correctamente el terminal negativo (-)?',
+                options: [
+                    'Por la patilla más corta y la franja lateral con signos menos (-).',
+                    'Por la patilla más larga y sin ninguna marca.',
+                    'No importa, porque los electrolíticos no tienen polaridad.',
+                    'Midiendo su color con el código de bandas.'
+                ],
+                correct: 0
+            },
+            {
+                cat: 'Posición de Conexión',
+                q: '¿Qué pasa si conectas un condensador electrolítico con la polaridad invertida (el + al - de la pila)?',
+                options: [
+                    'Se daña gravemente, se calienta y puede llegar a reventar.',
+                    'Funciona exactamente igual porque almacena corriente alterna.',
+                    'Se transforma en una resistencia fija.',
+                    'Carga más rápido que en la posición normal.'
+                ],
+                correct: 0
+            },
+            {
+                cat: 'Carga Eléctrica (Q = C · V)',
+                q: 'Un condensador cargado desconectado de la pila mantiene energía entre sus placas. ¿Qué pasa al conectarlo a un diodo LED?',
+                options: [
+                    'Se descarga a través del LED encendiéndolo brevemente hasta vaciarse.',
+                    'El LED permanece encendido indefinidamente para siempre.',
+                    'El condensador se carga todavía más gracias al LED.',
+                    'El LED impide el paso de corriente y no se descarga nunca.'
+                ],
+                correct: 0
+            },
+            {
+                cat: 'Código Cerámico',
+                q: 'Un condensador cerámico lleva grabado el número "104". ¿Qué capacidad tiene?',
+                options: [
+                    '100.000 pF = 100 nF (10 seguido de 4 ceros en picofaradios).',
+                    '104 Faradios.',
+                    '10,4 µF.',
+                    '104 Ohmios.'
+                ],
+                correct: 0
+            },
+            {
+                cat: 'Tipos de Condensadores',
+                q: '¿Qué ventaja tienen los condensadores cerámicos frente a los electrolíticos?',
+                options: [
+                    'No tienen polaridad (da igual en qué posición se conecten).',
+                    'Tienen capacidades mucho mayores (miles de microfaradios).',
+                    'Tienen una patilla larga positiva y otra corta negativa.',
+                    'Solo funcionan con corriente continua de alto voltaje.'
+                ],
+                correct: 0
+            },
+            {
+                cat: 'Asociación en Paralelo',
+                q: 'Si conectamos dos condensadores de 100 µF EN PARALELO, ¿cuál es la capacidad total equivalente?',
+                options: [
+                    '200 µF (en paralelo se suman: 100 + 100).',
+                    '50 µF (la mitad).',
+                    '100 µF (se mantiene igual).',
+                    '10.000 µF.'
+                ],
+                correct: 0
+            },
+            {
+                cat: 'Asociación en Serie',
+                q: 'Si conectamos dos condensadores iguales de 100 µF EN SERIE, ¿cuál es su capacidad equivalente?',
+                options: [
+                    '50 µF (disminuye a la mitad, al revés que las resistencias).',
+                    '200 µF (se suman).',
+                    '100 µF.',
+                    '0 µF.'
+                ],
+                correct: 0
+            }
+        ];
+
+        let examState = {
+            studentName: '',
+            questions: [],
+            currentIndex: 0,
+            answers: []
+        };
+
+        function startExam() {
+            const name = document.getElementById('exam-student-name').value.trim();
+            if (!name) {
+                const input = document.getElementById('exam-student-name');
+                input.classList.add('border-rose-500', 'bg-rose-50');
+                input.placeholder = '⚠️ ¡Escribe tu nombre aquí primero!';
+                return;
+            }
+            examState.studentName = name;
+            examState.currentIndex = 0;
+            examState.answers = [];
+
+            examState.questions = [...CAP_EXAM_BANK]
+                .sort(() => Math.random() - 0.5)
+                .map(item => {
+                    const correctText = item.options[item.correct];
+                    const shuffledOpts = [...item.options].sort(() => Math.random() - 0.5);
+                    return {
+                        cat: item.cat,
+                        q: item.q,
+                        options: shuffledOpts,
+                        correctIndex: shuffledOpts.indexOf(correctText),
+                        correctText: correctText
+                    };
+                });
+
+            document.getElementById('exam-setup').classList.add('hidden');
+            document.getElementById('exam-active').classList.remove('hidden');
+            document.getElementById('exam-active-name').textContent = examState.studentName;
+            renderExamQuestion();
+        }
+
+        function renderExamQuestion() {
+            const qObj = examState.questions[examState.currentIndex];
+            document.getElementById('exam-progress').textContent = examState.currentIndex + 1;
+            document.getElementById('exam-q-category').textContent = qObj.cat;
+            document.getElementById('exam-q-text').textContent = qObj.q;
+
+            const container = document.getElementById('exam-options-container');
+            container.innerHTML = '';
+
+            const letters = ['A', 'B', 'C', 'D'];
+            qObj.options.forEach((optText, idx) => {
+                const btn = document.createElement('button');
+                btn.onclick = () => submitExamAnswer(idx);
+                btn.className = 'w-full text-left p-4 md:p-5 rounded-2xl border-2 border-slate-200 hover:border-indigo-600 hover:bg-indigo-50 transition flex items-center gap-4 group active:scale-[0.99]';
+                btn.innerHTML = `
+                    <span class="w-10 h-10 rounded-xl bg-slate-100 group-hover:bg-indigo-600 group-hover:text-white font-extrabold text-lg flex items-center justify-center shrink-0 transition">
+                        ${letters[idx]}
+                    </span>
+                    <span class="text-base md:text-lg font-bold text-slate-800">${optText}</span>
+                `;
+                container.appendChild(btn);
+            });
+        }
+
+        function submitExamAnswer(selectedIdx) {
+            const qObj = examState.questions[examState.currentIndex];
+            const isCorrect = selectedIdx === qObj.correctIndex;
+
+            examState.answers.push({
+                q: qObj.q,
+                userChoice: qObj.options[selectedIdx],
+                correctChoice: qObj.correctText,
+                isCorrect: isCorrect
+            });
+
+            examState.currentIndex++;
+            if (examState.currentIndex >= examState.questions.length) {
+                finishExam();
+            } else {
+                renderExamQuestion();
+            }
+        }
+
+        function finishExam() {
+            document.getElementById('exam-active').classList.add('hidden');
+            document.getElementById('exam-results').classList.remove('hidden');
+
+            document.getElementById('cert-name').textContent = examState.studentName;
+            document.getElementById('cert-date').textContent = `Fecha: ${new Date().toLocaleDateString('es-ES')} • ${new Date().toLocaleTimeString('es-ES', {hour: '2-digit', minute:'2-digit'})}`;
+
+            const score = examState.answers.filter(a => a.isCorrect).length;
+            const scoreEl = document.getElementById('cert-score');
+            scoreEl.textContent = `${score} / 10`;
+            scoreEl.className = score >= 5 
+                ? 'text-4xl font-black font-mono-num text-emerald-600' 
+                : 'text-4xl font-black font-mono-num text-rose-600';
+
+            const breakdown = document.getElementById('cert-breakdown');
+            breakdown.innerHTML = '';
+
+            examState.answers.forEach((ans, i) => {
+                const div = document.createElement('div');
+                div.className = `p-3.5 rounded-xl border print-break ${ans.isCorrect ? 'bg-emerald-50 border-emerald-200' : 'bg-rose-50 border-rose-200'}`;
+                div.innerHTML = `
+                    <div class="font-extrabold text-slate-900 text-sm md:text-base">
+                        ${ans.isCorrect ? '✅' : '❌'} ${i + 1}. ${ans.q}
+                    </div>
+                    <div class="text-xs md:text-sm mt-1 text-slate-700">
+                        Tu respuesta: <strong>${ans.userChoice}</strong>
+                        ${!ans.isCorrect ? `<br><span class="text-rose-700 font-bold">Respuesta correcta: ${ans.correctChoice}</span>` : ''}
+                    </div>
+                `;
+                breakdown.appendChild(div);
+            });
+        }
+
+        function resetExam() {
+            document.getElementById('exam-results').classList.add('hidden');
+            document.getElementById('exam-setup').classList.remove('hidden');
+            document.getElementById('exam-student-name').value = '';
+        }
+
+        // Inicialización al cargar
+        window.onload = function() {
+            updateChargeParams();
+            updateCapAssocSim();
+
+            document.getElementById('exam-student-name').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') startExam();
+            });
+        };
+    </script>
+</body>
+</html>
